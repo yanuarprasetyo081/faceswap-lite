@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceSwap AI Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* VIDEO BACKGROUND */
+
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+
+            background:
+                radial-gradient(circle at top right,
+                    rgba(59, 130, 246, .25),
+                    transparent 40%),
+                radial-gradient(circle at bottom left,
+                    rgba(139, 92, 246, .20),
+                    transparent 40%),
+                rgba(0, 0, 0, .25);
+
+            z-index: -1;
+        }
+
+        /* LEFT SIDE */
+
+        .left {
+            width: 50%;
+            padding: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            width: max-content;
+
+            padding: 10px 18px;
+
+            border-radius: 999px;
+
+            background: rgba(59, 130, 246, .15);
+            border: 1px solid rgba(96, 165, 250, .25);
+
+            color: #93c5fd;
+
+            font-size: 13px;
+            margin-bottom: 25px;
+
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 70px;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 25px;
+
+            background:
+                linear-gradient(90deg,
+                    #ffffff,
+                    #60a5fa,
+                    #8b5cf6);
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            font-size: 18px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin-bottom: 20px;
+        }
+
+        /* FEATURES */
+
+        .features {
+            margin-top: 20px;
+        }
+
+        .feature {
+            margin-bottom: 12px;
+            color: #dbeafe;
+        }
+
+        /* STATS */
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .stat {
+            min-width: 150px;
+            padding: 20px;
+
+            border-radius: 18px;
+
+            background: rgba(255, 255, 255, .05);
+
+            border: 1px solid rgba(255, 255, 255, .08);
+
+            backdrop-filter: blur(20px);
+        }
+
+        .stat h3 {
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+
+        .stat span {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* RIGHT SIDE */
+
+        .right {
+            width: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .card {
+            width: 500px;
+
+            background: rgba(255, 255, 255, .08);
+
+            border: 1px solid rgba(255, 255, 255, .12);
+
+            backdrop-filter: blur(30px);
+
+            border-radius: 28px;
+
+            padding: 35px;
+
+            box-shadow:
+                0 20px 80px rgba(0, 0, 0, .55),
+                0 0 50px rgba(59, 130, 246, .15);
+
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+
+            background:
+                linear-gradient(90deg,
+                    #3b82f6,
+                    #8b5cf6);
+        }
+
+        .card h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        /* CAMERA PREVIEW */
+
+        .camera-box {
+            position: relative;
+
+            width: 100%;
+            height: 280px;
+
+            overflow: hidden;
+
+            border-radius: 20px;
+
+            margin-bottom: 15px;
+
+            border: 1px solid rgba(255, 255, 255, .12);
+
+            background: #000;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, .4);
+        }
+
+        .camera-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .live-badge {
+            position: absolute;
+
+            top: 12px;
+            left: 12px;
+
+            background:
+                rgba(239, 68, 68, .95);
+
+            color: white;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            padding: 8px 14px;
+
+            border-radius: 999px;
+
+            backdrop-filter: blur(10px);
+        }
+
+        .engine-status {
+            margin-bottom: 20px;
+
+            font-size: 14px;
+
+            color: #cbd5e1;
+        }
+
+        #statusText {
+            color: #22c55e;
+            font-weight: 700;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 8px;
+
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        select,
+        input[type=file] {
+            width: 100%;
+
+            padding: 14px;
+
+            border-radius: 14px;
+
+            background: rgba(255, 255, 255, .06);
+
+            border: 1px solid rgba(255, 255, 255, .12);
+
+            color: white;
+
+            outline: none;
+        }
+
+        select option {
+            background: #0f172a;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #60a5fa;
+        }
+
+        /* UPLOAD BOX */
+
+        .upload-box {
+            margin-top: 10px;
+
+            border: 2px dashed rgba(255, 255, 255, .15);
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            text-align: center;
+
+            color: #94a3b8;
+
+            transition: .3s;
+        }
+
+        .upload-box:hover {
+            border-color: #60a5fa;
+        }
+
+        /* BUTTON */
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+
+            padding: 16px;
+
+            border: none;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(135deg,
+                    #3b82f6,
+                    #8b5cf6);
+
+            color: white;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: .3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 15px 35px rgba(59, 130, 246, .4);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* MOBILE */
+
+        @media(max-width:900px) {
+
+            body {
+                flex-direction: column;
+                overflow: auto;
+            }
+
+            .left,
+            .right {
+                width: 100%;
+            }
+
+            .left {
+                padding: 40px 25px;
+            }
+
+            .logo {
+                font-size: 46px;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+            }
+
+            .card {
+                width: 100%;
+                max-width: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="https://cdn2.videy.co/gUIjsiM31.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <!-- LEFT -->
+
+    <div class="left">
+
+        <div class="badge">
+            🚀 AI Powered Face Swapping Platform
+        </div>
+
+        <div class="logo">
+            FaceSwap<br>
+            AI Studio
+        </div>
+
+        <div class="subtitle">
+            Create realistic AI face swaps in real-time using advanced
+            MediaPipe tracking and OpenCV rendering technology.
+        </div>
+
+        <div class="subtitle">
+            Professional-grade face replacement optimized for both
+            low-end PCs and high-performance workstations.
+        </div>
+
+        <div class="features">
+            <div class="feature">✅ Real-Time Webcam Processing</div>
+            <div class="feature">✅ Virtual Camera Output</div>
+            <div class="feature">✅ Low CPU Optimization</div>
+            <div class="feature">✅ AI Face Tracking Engine</div>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3>99.2%</h3>
+                <span>Detection Accuracy</span>
+            </div>
+
+            <div class="stat">
+                <h3>15 FPS</h3>
+                <span>Realtime Engine</span>
+            </div>
+
+            <div class="stat">
+                <h3>CPU</h3>
+                <span>Optimized Mode</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="right">
+
+        <div class="card">
+
+            <h2>⚡ AI Face Engine</h2>
+
+            <p>
+                Configure your FaceSwap session and launch the AI engine.
+            </p>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+
+                <label>Camera Device</label>
+                <select name="camera_id" id="cameraSelect">
+                </select>
+
+                <label>Resolution</label>
+
+                <select name="resolution">
+                    <option value="640x360">640 × 360 (Fast)</option>
+                    <option value="480x270">480 × 270 (Ultra Fast)</option>
+                    <option value="320x240">320 × 240 (Low-End PC)</option>
+                </select>
+
+                <label>FPS</label>
+
+                <select name="fps">
+                    <option value="15">15 FPS (Stable)</option>
+                    <option value="10">10 FPS (Low CPU)</option>
+                    <option value="5">5 FPS (Ultra Low)</option>
+                </select>
+
+                <label>Mode</label>
+
+                <select name="mode">
+                    <option value="fast">Fast Mode</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="quality">Quality Mode</option>
+                </select>
+
+                <label>Target Face</label>
+
+                <div class="upload-box">
+                    📷 Upload Target Face Image
+                    <br><br>
+
+                    <input type="file" name="target_img" accept="image/*" required>
+                </div>
+
+                <button type="submit">
+                    Launch FaceSwap
+                </button>
+
+            </form>
+
+            <div class="footer">
+                Version 2.0 • Professional AI Face Processing Engine
+            </div>
+        </div>
+    </div>
+
+    <script>
+    async function getCameras() {
+        try {
+            // Minta izin akses kamera agar nama perangkat muncul
+            await navigator.mediaDevices.getUserMedia({ video: true });
+            
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const videoDevices = devices.filter(device => device.kind === 'videoinput');
+            
+            const select = document.getElementById('cameraSelect');
+            select.innerHTML = ''; // Kosongkan daftar
+
+            videoDevices.forEach((device, index) => {
+                const option = document.createElement('option');
+                option.value = index; // Menggunakan index atau deviceId
+                option.text = device.label || `Camera ${index + 1}`;
+                select.appendChild(option);
+            });
+        } catch (err) {
+            console.error("Gagal mendeteksi kamera: ", err);
+            document.getElementById('cameraSelect').innerHTML = '<option>Kamera tidak ditemukan</option>';
+        }
+    }
+
+    // Jalankan saat halaman dimuat
+    window.onload = getCameras;
+</script>
+
+</body>
+
+</html>
